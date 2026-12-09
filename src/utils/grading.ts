@@ -1,0 +1,125 @@
+import type {
+  AnswersMap,
+  ConsentData,
+  ExamSubmissionPayload,
+  GradingResult,
+  PersonalData,
+  Question,
+} from "../types/exam";
+
+export const POINTS_PER_QUESTION = 2;
+
+export function gradeAnswers(
+  questions: Question[],
+  answers: AnswersMap
+): GradingResult {
+  const details = questions.map((q) => {
+    const selectedOption = answers[q.id] ?? null;
+    const isCorrect = selectedOption !== null && selectedOption === q.correctAnswer;
+    const points = isCorrect ? POINTS_PER_QUESTION : 0;
+
+    return {
+      questionId: q.id,
+      questionNumber: q.number,
+      selectedOption,
+      isCorrect,
+      points,
+    };
+  });
+
+  const answeredCount = details.filter((d) => d.selectedOption !== null).length;
+  const correctCount = details.filter((d) => d.isCorrect).length;
+  const wrongCount = details.filter(
+    (d) => d.selectedOption !== null && !d.isCorrect
+  ).length;
+  const unansweredCount = details.length - answeredCount;
+  const maxScore = questions.length * POINTS_PER_QUESTION;
+  const totalScore = correctCount * POINTS_PER_QUESTION;
+
+  return {
+    totalQuestions: questions.length,
+    answeredCount,
+    correctCount,
+    wrongCount,
+    unansweredCount,
+    pointsPerQuestion: POINTS_PER_QUESTION,
+    maxScore,
+    totalScore,
+    details,
+  };
+}
+
+export function buildSubmissionPayload(
+  consent: ConsentData,
+  personalData: PersonalData,
+  grading: GradingResult
+): ExamSubmissionPayload {
+  return {
+    schemaVersion: "1.0.0",
+    submittedAt: new Date().toISOString(),
+    consent: {
+      agreed: consent.agreed,
+      agreedAt: consent.agreedAt,
+    },
+    peserta: { ...personalData },
+    hasilTes: {
+      totalSoal: grading.totalQuestions,
+      dijawab: grading.answeredCount,
+      benar: grading.correctCount,
+      salah: grading.wrongCount,
+      tidakDijawab: grading.unansweredCount,
+      poinPerSoal: grading.pointsPerQuestion,
+      nilaiMaksimum: grading.maxScore,
+      nilaiAkhir: grading.totalScore,
+    },
+    jawaban: grading.details.map((item) => ({
+      no: item.questionNumber,
+      idSoal: item.questionId,
+      jawaban: item.selectedOption,
+      benar: item.isCorrect,
+      poin: item.points,
+    })),
+  };
+}
+
+export interface SubmitResponse {
+  mode: "api" | "local-simulation";
+  endpoint: string;
+  payloadSizeBytes: number;
+}
+
+export async function submitExamPayload(
+  payload: ExamSubmissionPayload
+): Promise<SubmitResponse> {
+  const endpoint = import.meta.env.VITE_SUBMIT_API_URL as string | undefined;
+  const jsonBody = JSON.stringify(payload);
+  const payloadSizeBytes = new Blob([jsonBody]).size;
+
+  if (!endpoint) {
+    // Simulasi pengiriman 1x request saat backend Cloudflare Worker / SIMPEL belum dihubungkan
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    return {
+      mode: "local-simulation",
+      endpoint: "(Belum dikonfigurasi — set VITE_SUBMIT_API_URL)",
+      payloadSizeBytes,
+    };
+  }
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: jsonBody,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Gagal mengirim hasil tes (HTTP ${response.status})`);
+  }
+
+  return {
+    mode: "api",
+    endpoint,
+    payloadSizeBytes,
+  };
+}
