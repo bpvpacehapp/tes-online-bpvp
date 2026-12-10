@@ -27,7 +27,6 @@ export function PreTestWarningStep({
           <ShieldAlert size={22} />
         </div>
         <div>
-          <span className="step-tag">Persiapan Tes Online</span>
           <h2 className="card-title">Tata Tertib &amp; Peringatan Penting</h2>
           <p className="card-subtitle">
             Halo <strong>{participantName}</strong>, Anda akan mengikuti tes

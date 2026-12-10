@@ -87,13 +87,10 @@ export function ExamStep({
       <section className="card exam-main">
         <div className="exam-topbar">
           <div>
-            <span className="step-tag">
-              Langkah 3 dari 3 • Soal {currentQuestion.number} dari{" "}
-              {totalQuestions}
-            </span>
             <p className="exam-paket-label">{paketName}</p>
             <p className="exam-status-text">
-              Terjawab: <strong>{answeredCount}</strong> / {totalQuestions} soal
+              Soal {currentQuestion.number} dari {totalQuestions} • Terjawab:{" "}
+              <strong>{answeredCount}</strong> / {totalQuestions}
             </p>
           </div>
 

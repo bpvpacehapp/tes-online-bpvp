@@ -73,7 +73,6 @@ export function ConsentStep({
           <ShieldCheck size={22} />
         </div>
         <div>
-          <span className="step-tag">Langkah 1 dari 3</span>
           <h2 className="card-title">
             Pemilihan Paket Pelatihan &amp; Persetujuan Data
           </h2>

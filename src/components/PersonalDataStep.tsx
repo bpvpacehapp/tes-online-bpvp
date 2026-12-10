@@ -114,7 +114,6 @@ export function PersonalDataStep({
           <UserCheck size={22} />
         </div>
         <div>
-          <span className="step-tag">Langkah 2 dari 3</span>
           <h2 className="card-title">Pengisian Data Peserta</h2>
           <p className="card-subtitle">
             Pastikan seluruh data diisi dengan benar sesuai identitas resmi dan
