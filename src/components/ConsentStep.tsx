@@ -1,7 +1,7 @@
 import {
   AlertTriangle,
-  ArrowRight,
   CalendarClock,
+  ChevronRight,
   Layers,
   ShieldCheck,
 } from "lucide-react";
@@ -255,8 +255,8 @@ export function ConsentStep({
           disabled={!canProceed}
           onClick={onNext}
         >
-          <span>Lanjut ke Pengisian Data</span>
-          <ArrowRight size={18} />
+          <span>Lanjut</span>
+          <ChevronRight size={18} />
         </button>
       </div>
     </section>

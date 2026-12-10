@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Send,
 } from "lucide-react";
@@ -78,7 +78,6 @@ export function ExamStep({
   const currentQuestion = questions[currentIndex];
   const answeredCount = Object.keys(answers).length;
   const totalQuestions = questions.length;
-  const progressPercent = Math.round((answeredCount / totalQuestions) * 100);
   const unansweredCount = totalQuestions - answeredCount;
   const isTimeLow = remainingSeconds <= 300;
 
@@ -86,29 +85,10 @@ export function ExamStep({
     <div className="exam-layout no-select">
       <section className="card exam-main">
         <div className="exam-topbar">
-          <div>
-            <p className="exam-paket-label">{paketName}</p>
-            <p className="exam-status-text">
-              Soal {currentQuestion.number} dari {totalQuestions} • Terjawab:{" "}
-              <strong>{answeredCount}</strong> / {totalQuestions}
-            </p>
-          </div>
-
-          <div className="exam-topbar-right">
-            <div className={`timer-pill ${isTimeLow ? "is-low" : ""}`}>
-              <Clock size={16} />
-              <span>{formatCountdown(remainingSeconds)}</span>
-            </div>
-
-            <div className="progress-wrap" aria-label="Progres pengerjaan">
-              <div className="progress-bar">
-                <div
-                  className="progress-fill"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-              <span className="progress-label">{progressPercent}%</span>
-            </div>
+          <p className="exam-paket-label">{paketName}</p>
+          <div className={`timer-pill ${isTimeLow ? "is-low" : ""}`}>
+            <Clock size={16} />
+            <span>{formatCountdown(remainingSeconds)}</span>
           </div>
         </div>
 
@@ -159,12 +139,12 @@ export function ExamStep({
             disabled={currentIndex === 0 || isSubmitting}
             onClick={() => setCurrentIndex((idx) => Math.max(0, idx - 1))}
           >
-            <ArrowLeft size={18} />
+            <ChevronLeft size={18} />
             <span>Sebelumnya</span>
           </button>
 
           <div className="action-right-group">
-            {currentIndex < totalQuestions - 1 && (
+            {currentIndex < totalQuestions - 1 ? (
               <button
                 type="button"
                 className="btn btn-primary"
@@ -176,7 +156,17 @@ export function ExamStep({
                 }
               >
                 <span>Berikutnya</span>
-                <ArrowRight size={18} />
+                <ChevronRight size={18} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-success"
+                disabled={isSubmitting}
+                onClick={() => setConfirmModalOpen(true)}
+              >
+                <Send size={18} />
+                <span>{isSubmitting ? "Mengirim..." : "Submit"}</span>
               </button>
             )}
           </div>
@@ -185,7 +175,7 @@ export function ExamStep({
 
       <aside className="card exam-sidebar">
         <div className="sidebar-header">
-          <h3>Navigasi Soal</h3>
+          <h3>Daftar Soal</h3>
           <span className="sidebar-meta">
             {answeredCount}/{totalQuestions}
           </span>
@@ -195,13 +185,12 @@ export function ExamStep({
           {questions.map((q, idx) => {
             const isAnswered = Boolean(answers[q.id]);
             const isCurrent = idx === currentIndex;
+            const isActive = isCurrent || isAnswered;
             return (
               <button
                 key={q.id}
                 type="button"
-                className={`grid-num ${isCurrent ? "is-current" : ""} ${
-                  isAnswered ? "is-answered" : ""
-                }`}
+                className={`grid-num ${isActive ? "is-active" : ""}`}
                 onClick={() => setCurrentIndex(idx)}
                 aria-label={`Soal ${q.number}${isAnswered ? " sudah dijawab" : ""}`}
               >
@@ -211,18 +200,6 @@ export function ExamStep({
           })}
         </div>
 
-        <div className="sidebar-legend">
-          <span className="legend-item">
-            <i className="dot dot-current" /> Aktif
-          </span>
-          <span className="legend-item">
-            <i className="dot dot-answered" /> Terjawab
-          </span>
-          <span className="legend-item">
-            <i className="dot dot-empty" /> Kosong
-          </span>
-        </div>
-
         <button
           type="button"
           className="btn btn-success btn-full"
@@ -230,7 +207,7 @@ export function ExamStep({
           onClick={() => setConfirmModalOpen(true)}
         >
           <CheckCircle2 size={18} />
-          <span>{isSubmitting ? "Mengirim..." : "Selesai & Kirim"}</span>
+          <span>{isSubmitting ? "Mengirim..." : "Submit"}</span>
         </button>
       </aside>
 

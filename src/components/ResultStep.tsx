@@ -100,6 +100,10 @@ export function ResultStep({ payload, onRestart }: ResultStepProps) {
       </div>
 
       <div className="result-restart-row">
+        <p className="result-restart-note">
+          Jika Anda kurang yakin atau ada data yang keliru, silakan ikuti ujian
+          ulang.
+        </p>
         <button type="button" className="btn btn-primary" onClick={onRestart}>
           <RotateCcw size={18} />
           <span>Mulai Ujian Lagi</span>

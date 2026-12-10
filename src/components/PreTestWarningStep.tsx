@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertTriangle, ArrowLeft, PlayCircle, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ChevronLeft, PlayCircle, ShieldAlert } from "lucide-react";
 
 interface PreTestWarningStepProps {
   participantName: string;
@@ -41,7 +41,7 @@ export function PreTestWarningStep({
           <AlertTriangle size={20} />
           <span>Peringatan Anti-Kecurangan</span>
         </div>
-        <ul className="warning-list">
+        <ol className="warning-list">
           <li>
             Tes terdiri dari <strong>{totalQuestions} soal pilihan ganda</strong>{" "}
             berbasis teks dengan waktu pengerjaan{" "}
@@ -70,7 +70,7 @@ export function PreTestWarningStep({
             </strong>
             .
           </li>
-        </ul>
+        </ol>
       </div>
 
       <label
@@ -89,8 +89,8 @@ export function PreTestWarningStep({
 
       <div className="card-actions">
         <button type="button" className="btn btn-secondary" onClick={onBack}>
-          <ArrowLeft size={18} />
-          <span>Periksa Data Kembali</span>
+          <ChevronLeft size={18} />
+          <span>Kembali</span>
         </button>
         <button
           type="button"

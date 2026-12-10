@@ -71,10 +71,9 @@ export function useRestrictedExam({
     };
 
     const handleContextMenu = (e: MouseEvent) => {
+      // Cegah menu konteks muncul (termasuk saat tekan-tahan di layar sentuh)
+      // tanpa langsung memicu pelanggaran.
       e.preventDefault();
-      triggerViolation(
-        "Akses menu konteks tidak diizinkan selama tes berlangsung. Seluruh jawaban telah dihapus dan Anda harus mengulang dari soal nomor 1."
-      );
     };
 
     const handleCopyOrCut = (e: ClipboardEvent) => {

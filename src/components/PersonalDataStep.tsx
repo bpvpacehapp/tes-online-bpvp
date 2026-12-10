@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
+  Calendar,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   UserCheck,
 } from "lucide-react";
@@ -23,6 +24,55 @@ interface PersonalDataStepProps {
 
 type FieldErrors = Partial<Record<keyof PersonalData, string>>;
 
+const TODAY_ISO = new Date().toISOString().slice(0, 10);
+
+function isoToDdMmYyyy(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function ddMmYyyyToIso(display: string): string {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(display.trim());
+  if (!match) return "";
+  const [, dStr, mStr, yStr] = match;
+  const d = Number(dStr);
+  const m = Number(mStr);
+  const y = Number(yStr);
+  if (y < 1940 || m < 1 || m > 12 || d < 1 || d > 31) return "";
+  const date = new Date(Date.UTC(y, m - 1, d));
+  if (
+    date.getUTCFullYear() !== y ||
+    date.getUTCMonth() !== m - 1 ||
+    date.getUTCDate() !== d
+  ) {
+    return "";
+  }
+  const iso = `${yStr}-${mStr}-${dStr}`;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  if (iso > todayIso) return "";
+  return iso;
+}
+
+function formatDateTyping(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+function formatTanggalLahirIndo(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  const date = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "UTC",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+}
+
 function validatePersonalData(data: PersonalData): FieldErrors {
   const errors: FieldErrors = {};
 
@@ -38,8 +88,9 @@ function validatePersonalData(data: PersonalData): FieldErrors {
   if (!data.tempatLahir.trim()) {
     errors.tempatLahir = "Tempat lahir wajib diisi.";
   }
-  if (!data.tanggalLahir) {
-    errors.tanggalLahir = "Tanggal lahir wajib diisi.";
+  if (!data.tanggalLahir || !/^\d{4}-\d{2}-\d{2}$/.test(data.tanggalLahir)) {
+    errors.tanggalLahir =
+      "Tanggal lahir wajib diisi dengan format DD/MM/YYYY yang valid.";
   }
   if (data.alamat.trim().length < 5) {
     errors.alamat = "Alamat lengkap wajib diisi.";
@@ -75,7 +126,11 @@ export function PersonalDataStep({
 }: PersonalDataStepProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [eduOpen, setEduOpen] = useState(false);
+  const [dateInputText, setDateInputText] = useState(() =>
+    isoToDdMmYyyy(value.tanggalLahir)
+  );
   const eduRef = useRef<HTMLDivElement>(null);
+  const nativeDateRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -211,12 +266,57 @@ export function PersonalDataStep({
             <label htmlFor="tanggalLahir">
               Tanggal Lahir <span className="required">*</span>
             </label>
-            <input
-              id="tanggalLahir"
-              type="date"
-              value={value.tanggalLahir}
-              onChange={(e) => updateField("tanggalLahir", e.target.value)}
-            />
+            <div className="date-input-wrap">
+              <input
+                id="tanggalLahir"
+                type="text"
+                inputMode="numeric"
+                maxLength={10}
+                placeholder="DD/MM/YYYY (contoh: 15/08/2001)"
+                value={dateInputText}
+                onChange={(e) => {
+                  const formatted = formatDateTyping(e.target.value);
+                  setDateInputText(formatted);
+                  const iso = ddMmYyyyToIso(formatted);
+                  updateField("tanggalLahir", iso);
+                }}
+              />
+              <button
+                type="button"
+                className="date-picker-btn"
+                aria-label="Pilih tanggal dari kalender"
+                onClick={() => {
+                  const el = nativeDateRef.current;
+                  if (!el) return;
+                  if (typeof el.showPicker === "function") {
+                    el.showPicker();
+                  } else {
+                    el.click();
+                  }
+                }}
+              >
+                <Calendar size={17} />
+              </button>
+              <input
+                ref={nativeDateRef}
+                type="date"
+                tabIndex={-1}
+                aria-hidden="true"
+                className="date-native-hidden"
+                max={TODAY_ISO}
+                value={value.tanggalLahir}
+                onChange={(e) => {
+                  const nextIso = e.target.value;
+                  updateField("tanggalLahir", nextIso);
+                  setDateInputText(isoToDdMmYyyy(nextIso));
+                }}
+              />
+            </div>
+            {value.tanggalLahir && (
+              <span className="field-hint">
+                Terbaca: {formatTanggalLahirIndo(value.tanggalLahir)}
+              </span>
+            )}
             {errors.tanggalLahir && (
               <span className="field-error">{errors.tanggalLahir}</span>
             )}
@@ -406,12 +506,12 @@ export function PersonalDataStep({
 
         <div className="card-actions">
           <button type="button" className="btn btn-secondary" onClick={onBack}>
-            <ArrowLeft size={18} />
+            <ChevronLeft size={18} />
             <span>Kembali</span>
           </button>
           <button type="submit" className="btn btn-primary">
-            <span>Lanjut ke Persiapan Tes</span>
-            <ArrowRight size={18} />
+            <span>Lanjut</span>
+            <ChevronRight size={18} />
           </button>
         </div>
       </form>
