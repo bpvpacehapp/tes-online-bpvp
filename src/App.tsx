@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ConsentStep } from "./components/ConsentStep";
 import { ExamStep } from "./components/ExamStep";
 import { PersonalDataStep } from "./components/PersonalDataStep";
@@ -13,7 +13,9 @@ import type {
   ExamStep as ExamStepType,
   ExamSubmissionPayload,
   OptionKey,
+  PaketPelatihanOption,
   PersonalData,
+  Question,
 } from "./types/exam";
 import {
   buildSubmissionPayload,
@@ -21,6 +23,10 @@ import {
   submitExamPayload,
   type SubmitResponse,
 } from "./utils/grading";
+import {
+  fetchPaketPelatihanList,
+  fetchQuestionsForPaket,
+} from "./utils/paketApi";
 
 const INITIAL_CONSENT: ConsentData = {
   agreed: false,
@@ -43,12 +49,18 @@ const INITIAL_PERSONAL_DATA: PersonalData = {
 
 export function App() {
   const [step, setStep] = useState<ExamStepType>("consent");
+  const [pakets, setPakets] = useState<PaketPelatihanOption[]>([]);
+  const [paketLoading, setPaketLoading] = useState(true);
+  const [selectedPaketId, setSelectedPaketId] = useState("");
+  const [questions, setQuestions] = useState<Question[]>(DUMMY_QUESTIONS);
+
   const [consent, setConsent] = useState<ConsentData>(INITIAL_CONSENT);
   const [personalData, setPersonalData] = useState<PersonalData>(
     INITIAL_PERSONAL_DATA
   );
   const [answers, setAnswers] = useState<AnswersMap>({});
-  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [violationMessage, setViolationMessage] = useState<string | null>(null);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submissionResult, setSubmissionResult] = useState<{
@@ -56,25 +68,50 @@ export function App() {
     submitResponse: SubmitResponse;
   } | null>(null);
 
-  const resetToStart = useCallback((reason?: string) => {
-    setConsent(INITIAL_CONSENT);
-    setPersonalData(INITIAL_PERSONAL_DATA);
+  useEffect(() => {
+    let mounted = true;
+    fetchPaketPelatihanList().then((res) => {
+      if (!mounted) return;
+      setPakets(res.pakets);
+      setPaketLoading(false);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const selectedPaket =
+    pakets.find((p) => p.id === selectedPaketId) ?? null;
+
+  // Aturan baru: pelanggaran saat tes tetap di Step 3, hapus seluruh jawaban,
+  // kembali ke soal nomor 1, dan tampilkan modal peringatan.
+  const handleExamViolation = useCallback((reason: string) => {
     setAnswers({});
-    setSubmissionResult(null);
     setSubmitError(null);
-    setIsSubmitting(false);
-    setResetNotice(reason ?? null);
-    setStep("consent");
+    setViolationMessage(reason);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   useRestrictedExam({
     active: step === "exam",
-    onViolation: (reason) => resetToStart(reason),
+    paused: violationMessage !== null,
+    onViolation: handleExamViolation,
   });
 
+  const resetFullSession = useCallback(() => {
+    setSelectedPaketId("");
+    setConsent(INITIAL_CONSENT);
+    setPersonalData(INITIAL_PERSONAL_DATA);
+    setAnswers({});
+    setViolationMessage(null);
+    setSubmissionResult(null);
+    setSubmitError(null);
+    setIsSubmitting(false);
+    setStep("consent");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
   const handleToggleConsent = (agreed: boolean) => {
-    setResetNotice(null);
     setConsent({
       agreed,
       agreedAt: agreed ? new Date().toISOString() : null,
@@ -88,12 +125,29 @@ export function App() {
     }));
   };
 
+  const handleStartExam = async () => {
+    if (selectedPaketId) {
+      const loadedQuestions = await fetchQuestionsForPaket(selectedPaketId);
+      setQuestions(loadedQuestions);
+    }
+    setAnswers({});
+    setViolationMessage(null);
+    setStep("exam");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleSubmitExam = async () => {
+    if (!selectedPaket) return;
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      const grading = gradeAnswers(DUMMY_QUESTIONS, answers);
-      const payload = buildSubmissionPayload(consent, personalData, grading);
+      const grading = gradeAnswers(questions, answers);
+      const payload = buildSubmissionPayload(
+        selectedPaket,
+        consent,
+        personalData,
+        grading
+      );
       const submitResponse = await submitExamPayload(payload);
       setSubmissionResult({ payload, submitResponse });
       setStep("result");
@@ -116,14 +170,16 @@ export function App() {
       <main className="main-content container">
         {step === "consent" && (
           <ConsentStep
+            pakets={pakets}
+            paketLoading={paketLoading}
+            selectedPaketId={selectedPaketId}
+            onSelectPaket={setSelectedPaketId}
             agreed={consent.agreed}
             onToggleAgree={handleToggleConsent}
             onNext={() => {
-              setResetNotice(null);
               setStep("personal-data");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            resetNotice={resetNotice}
           />
         )}
 
@@ -142,25 +198,28 @@ export function App() {
           />
         )}
 
-        {step === "pre-test" && (
+        {step === "pre-test" && selectedPaket && (
           <PreTestWarningStep
             participantName={personalData.namaLengkap || "Peserta"}
-            totalQuestions={DUMMY_QUESTIONS.length}
+            paketName={selectedPaket.namaPaket}
+            durationMinutes={selectedPaket.durasiMenit}
+            totalQuestions={questions.length}
             onBack={() => {
               setStep("personal-data");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            onStartExam={() => {
-              setStep("exam");
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
+            onStartExam={handleStartExam}
           />
         )}
 
-        {step === "exam" && (
+        {step === "exam" && selectedPaket && (
           <ExamStep
-            questions={DUMMY_QUESTIONS}
+            paketName={selectedPaket.namaPaket}
+            durationMinutes={selectedPaket.durasiMenit}
+            questions={questions}
             answers={answers}
+            violationMessage={violationMessage}
+            onDismissViolation={() => setViolationMessage(null)}
             onSelectAnswer={handleSelectAnswer}
             onSubmitExam={handleSubmitExam}
             isSubmitting={isSubmitting}
@@ -172,7 +231,7 @@ export function App() {
           <ResultStep
             payload={submissionResult.payload}
             submitResponse={submissionResult.submitResponse}
-            onRestart={() => resetToStart()}
+            onRestart={resetFullSession}
           />
         )}
       </main>

@@ -22,6 +22,17 @@ export const STATUS_PENDIDIKAN_OPTIONS = [
   "Ya, Saya sedang menempuh/melaksanakan pendidikan dasar atau tinggi",
 ] as const;
 
+export interface PaketPelatihanOption {
+  id: string;
+  namaPaket: string;
+  tahun: number;
+  batch: number;
+  durasiMenit: number;
+  waktuMulai: string | null;
+  waktuSelesai: string | null;
+  statusTes: "BELUM_DIBUKA" | "DIBUKA" | "DITUTUP";
+}
+
 export interface ConsentData {
   agreed: boolean;
   agreedAt: string | null;
@@ -74,6 +85,13 @@ export interface GradingResult {
 export interface ExamSubmissionPayload {
   schemaVersion: string;
   submittedAt: string;
+  paketPelatihan: {
+    id: string;
+    namaPaket: string;
+    tahun: number;
+    batch: number;
+    durasiMenit: number;
+  };
   consent: ConsentData;
   peserta: PersonalData;
   hasilTes: {

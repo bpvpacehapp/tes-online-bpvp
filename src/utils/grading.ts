@@ -3,6 +3,7 @@ import type {
   ConsentData,
   ExamSubmissionPayload,
   GradingResult,
+  PaketPelatihanOption,
   PersonalData,
   Question,
 } from "../types/exam";
@@ -50,13 +51,21 @@ export function gradeAnswers(
 }
 
 export function buildSubmissionPayload(
+  paket: PaketPelatihanOption,
   consent: ConsentData,
   personalData: PersonalData,
   grading: GradingResult
 ): ExamSubmissionPayload {
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     submittedAt: new Date().toISOString(),
+    paketPelatihan: {
+      id: paket.id,
+      namaPaket: paket.namaPaket,
+      tahun: paket.tahun,
+      batch: paket.batch,
+      durasiMenit: paket.durasiMenit,
+    },
     consent: {
       agreed: consent.agreed,
       agreedAt: consent.agreedAt,
@@ -96,7 +105,6 @@ export async function submitExamPayload(
   const payloadSizeBytes = new Blob([jsonBody]).size;
 
   if (!endpoint) {
-    // Simulasi pengiriman 1x request saat backend Cloudflare Worker / SIMPEL belum dihubungkan
     await new Promise((resolve) => setTimeout(resolve, 450));
     return {
       mode: "local-simulation",

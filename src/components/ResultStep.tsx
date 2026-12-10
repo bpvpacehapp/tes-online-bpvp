@@ -68,8 +68,12 @@ export function ResultStep({
       </div>
 
       <div className="summary-box">
-        <h3>Ringkasan Peserta</h3>
+        <h3>Ringkasan Peserta &amp; Paket</h3>
         <dl className="summary-list">
+          <div>
+            <dt>Paket Pelatihan</dt>
+            <dd>{payload.paketPelatihan.namaPaket}</dd>
+          </div>
           <div>
             <dt>Nama Lengkap</dt>
             <dd>{payload.peserta.namaLengkap}</dd>
@@ -86,15 +90,21 @@ export function ResultStep({
             <dt>Email SiapKerja</dt>
             <dd>{payload.peserta.emailSiapKerja}</dd>
           </div>
+          <div>
+            <dt>Menempuh Pendidikan</dt>
+            <dd>
+              {payload.peserta.sedangMenempuhPendidikan.startsWith("Ya")
+                ? "Iya"
+                : "Tidak"}
+            </dd>
+          </div>
         </dl>
       </div>
 
       <div className="alert alert-success">
         <CheckCircle2 size={20} className="alert-icon" />
         <div>
-          <strong>
-            Data Terkemas dalam 1 Request JSON ({sizeKb} KB)
-          </strong>
+          <strong>Data Terkemas dalam 1 Request JSON ({sizeKb} KB)</strong>
           <p>
             Mode:{" "}
             {submitResponse.mode === "api"
@@ -111,7 +121,9 @@ export function ResultStep({
           onClick={() => setShowJson((prev) => !prev)}
         >
           <Code2 size={18} />
-          <span>{showJson ? "Sembunyikan JSON" : "Lihat Payload JSON SIMPEL"}</span>
+          <span>
+            {showJson ? "Sembunyikan JSON" : "Lihat Payload JSON SIMPEL"}
+          </span>
         </button>
 
         <button type="button" className="btn btn-primary" onClick={onRestart}>

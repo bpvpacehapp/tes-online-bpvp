@@ -3,6 +3,8 @@ import { AlertTriangle, ArrowLeft, PlayCircle, ShieldAlert } from "lucide-react"
 
 interface PreTestWarningStepProps {
   participantName: string;
+  paketName: string;
+  durationMinutes: number;
   totalQuestions: number;
   onBack: () => void;
   onStartExam: () => void;
@@ -10,6 +12,8 @@ interface PreTestWarningStepProps {
 
 export function PreTestWarningStep({
   participantName,
+  paketName,
+  durationMinutes,
   totalQuestions,
   onBack,
   onStartExam,
@@ -26,8 +30,9 @@ export function PreTestWarningStep({
           <span className="step-tag">Persiapan Tes Online</span>
           <h2 className="card-title">Tata Tertib &amp; Peringatan Penting</h2>
           <p className="card-subtitle">
-            Halo <strong>{participantName}</strong>, harap baca seluruh
-            ketentuan di bawah ini sebelum memulai tes.
+            Halo <strong>{participantName}</strong>, Anda akan mengikuti tes
+            untuk paket <strong>{paketName}</strong>. Harap baca ketentuan di
+            bawah ini sebelum memulai.
           </p>
         </div>
       </div>
@@ -40,7 +45,9 @@ export function PreTestWarningStep({
         <ul className="warning-list">
           <li>
             Tes terdiri dari <strong>{totalQuestions} soal pilihan ganda</strong>{" "}
-            berbasis teks (poin 2 per soal benar, nilai maksimum 100).
+            berbasis teks dengan waktu pengerjaan{" "}
+            <strong>{durationMinutes} menit</strong> (poin 2 per soal benar,
+            nilai maksimum 100).
           </li>
           <li>
             Selama tes berlangsung, peserta{" "}
@@ -59,9 +66,8 @@ export function PreTestWarningStep({
             Jika sistem mendeteksi pelanggaran atau aktivitas di luar halaman
             tes,{" "}
             <strong>
-              sesi tes akan otomatis digagalkan, seluruh jawaban yang sudah
-              diisi akan dikosongkan, dan Anda akan dikembalikan ke halaman
-              awal
+              notifikasi peringatan akan muncul, seluruh jawaban Anda akan
+              dihapus, dan Anda harus mengulang tes dari soal nomor 1
             </strong>
             .
           </li>

@@ -1,0 +1,138 @@
+import { DUMMY_QUESTIONS } from "../data/questions";
+import type { PaketPelatihanOption, Question } from "../types/exam";
+
+const FALLBACK_PAKETS: PaketPelatihanOption[] = [
+  {
+    id: "sample-pbk-batch-1-2026",
+    namaPaket: "Pelatihan Berbasis Kompetensi (PBK) - Batch I (2026)",
+    tahun: 2026,
+    batch: 1,
+    durasiMenit: 60,
+    waktuMulai: null,
+    waktuSelesai: null,
+    statusTes: "DIBUKA",
+  },
+  {
+    id: "sample-pbk-batch-2-2026",
+    namaPaket: "Pelatihan Berbasis Kompetensi (PBK) - Batch II (2026)",
+    tahun: 2026,
+    batch: 2,
+    durasiMenit: 60,
+    waktuMulai: null,
+    waktuSelesai: null,
+    statusTes: "DIBUKA",
+  },
+  {
+    id: "sample-mtu-batch-1-2026",
+    namaPaket: "Mobile Training Unit (MTU) - Batch I (2026)",
+    tahun: 2026,
+    batch: 1,
+    durasiMenit: 60,
+    waktuMulai: null,
+    waktuSelesai: null,
+    statusTes: "DIBUKA",
+  },
+];
+
+function computeTesStatus(
+  waktuMulai: string | null,
+  waktuSelesai: string | null
+): "BELUM_DIBUKA" | "DIBUKA" | "DITUTUP" {
+  const now = Date.now();
+  if (waktuMulai) {
+    const startMs = new Date(waktuMulai).getTime();
+    if (!Number.isNaN(startMs) && now < startMs) return "BELUM_DIBUKA";
+  }
+  if (waktuSelesai) {
+    const endMs = new Date(waktuSelesai).getTime();
+    if (!Number.isNaN(endMs) && now > endMs) return "DITUTUP";
+  }
+  return "DIBUKA";
+}
+
+export interface FetchPaketResult {
+  pakets: PaketPelatihanOption[];
+  source: "api" | "fallback";
+}
+
+export async function fetchPaketPelatihanList(): Promise<FetchPaketResult> {
+  const endpoint = import.meta.env.VITE_PAKET_API_URL as string | undefined;
+  const apiKey = import.meta.env.VITE_EXTERNAL_API_KEY as string | undefined;
+
+  if (!endpoint) {
+    return { pakets: FALLBACK_PAKETS, source: "fallback" };
+  }
+
+  try {
+    const headers: Record<string, string> = {};
+    if (apiKey) {
+      headers["x-api-key"] = apiKey;
+    }
+    const res = await fetch(endpoint, { headers });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const json = (await res.json()) as {
+      data?: Array<{
+        id: string;
+        namaPaket?: string;
+        tahun?: number;
+        batch?: number;
+        durasiMenit?: number;
+        waktuMulai?: string | null;
+        waktuSelesai?: string | null;
+        tglMulaiTesTulis?: string | null;
+        tglAkhirTesTulis?: string | null;
+        jenisPelatihan?: { jenisPelatihan?: string };
+      }>;
+    };
+
+    const rawList = Array.isArray(json.data) ? json.data : [];
+    const pakets: PaketPelatihanOption[] = rawList.map((item) => {
+      const waktuMulai = item.waktuMulai ?? item.tglMulaiTesTulis ?? null;
+      const waktuSelesai = item.waktuSelesai ?? item.tglAkhirTesTulis ?? null;
+      return {
+        id: item.id,
+        namaPaket:
+          item.namaPaket ||
+          `${item.jenisPelatihan?.jenisPelatihan ?? "Paket Pelatihan"} - Batch ${item.batch ?? 1} (${item.tahun ?? 2026})`,
+        tahun: item.tahun ?? 2026,
+        batch: item.batch ?? 1,
+        durasiMenit: item.durasiMenit && item.durasiMenit > 0 ? item.durasiMenit : 60,
+        waktuMulai,
+        waktuSelesai,
+        statusTes: computeTesStatus(waktuMulai, waktuSelesai),
+      };
+    });
+
+    return {
+      pakets: pakets.length > 0 ? pakets : FALLBACK_PAKETS,
+      source: pakets.length > 0 ? "api" : "fallback",
+    };
+  } catch {
+    return { pakets: FALLBACK_PAKETS, source: "fallback" };
+  }
+}
+
+export async function fetchQuestionsForPaket(
+  paketId: string
+): Promise<Question[]> {
+  const endpoint = import.meta.env.VITE_QUESTIONS_API_URL as string | undefined;
+  if (!endpoint || !paketId) {
+    return DUMMY_QUESTIONS;
+  }
+
+  try {
+    const url = new URL(endpoint);
+    url.searchParams.set("paketId", paketId);
+    const res = await fetch(url.toString());
+    if (!res.ok) return DUMMY_QUESTIONS;
+    const json = (await res.json()) as { data?: Question[] };
+    if (Array.isArray(json.data) && json.data.length > 0) {
+      return json.data;
+    }
+    return DUMMY_QUESTIONS;
+  } catch {
+    return DUMMY_QUESTIONS;
+  }
+}

@@ -1,40 +1,144 @@
-import { ShieldCheck, ArrowRight, AlertTriangle } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CalendarClock,
+  Layers,
+  ShieldCheck,
+} from "lucide-react";
+import type { PaketPelatihanOption } from "../types/exam";
+import { PaketCombobox, type ComboboxOption } from "./PaketCombobox";
 
 interface ConsentStepProps {
+  pakets: PaketPelatihanOption[];
+  paketLoading: boolean;
+  selectedPaketId: string;
+  onSelectPaket: (paketId: string) => void;
   agreed: boolean;
   onToggleAgree: (agreed: boolean) => void;
   onNext: () => void;
-  resetNotice: string | null;
+}
+
+function formatSchedule(iso: string | null): string {
+  if (!iso) return "-";
+  try {
+    return new Date(iso).toLocaleString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return iso;
+  }
 }
 
 export function ConsentStep({
+  pakets,
+  paketLoading,
+  selectedPaketId,
+  onSelectPaket,
   agreed,
   onToggleAgree,
   onNext,
-  resetNotice,
 }: ConsentStepProps) {
+  const selectedPaket =
+    pakets.find((p) => p.id === selectedPaketId) ?? null;
+
+  const comboboxOptions: ComboboxOption[] = pakets.map((p) => ({
+    value: p.id,
+    label: p.namaPaket,
+    meta: `Durasi ${p.durasiMenit} menit • ${
+      p.statusTes === "DIBUKA"
+        ? "Tes Dibuka"
+        : p.statusTes === "BELUM_DIBUKA"
+          ? "Belum Dibuka"
+          : "Tes Ditutup"
+    }`,
+  }));
+
+  const isScheduleOpen = selectedPaket
+    ? selectedPaket.statusTes === "DIBUKA"
+    : false;
+
+  const canProceed = Boolean(selectedPaket && isScheduleOpen && agreed);
+
   return (
     <section className="card">
-      {resetNotice && (
-        <div className="alert alert-danger" role="alert">
-          <AlertTriangle size={20} className="alert-icon" />
-          <div>
-            <strong>Sesi Sebelumnya Dibatalkan</strong>
-            <p>{resetNotice}</p>
-          </div>
-        </div>
-      )}
-
       <div className="card-header">
         <div className="icon-pill">
           <ShieldCheck size={22} />
         </div>
         <div>
           <span className="step-tag">Langkah 1 dari 3</span>
-          <h2 className="card-title">Persetujuan Penggunaan Data Pribadi</h2>
+          <h2 className="card-title">
+            Pemilihan Paket Pelatihan &amp; Persetujuan Data
+          </h2>
         </div>
       </div>
 
+      {/* Pemilihan Paket Pelatihan (di atas teks consent) */}
+      <div className="paket-selector-box">
+        <div className="paket-selector-header">
+          <Layers size={18} />
+          <label htmlFor="paket-combobox">
+            Pilih Paket Pelatihan yang Diikuti{" "}
+            <span className="required">*</span>
+          </label>
+        </div>
+        <p className="field-desc">
+          Ketik untuk mencari nama paket pelatihan atau batch yang tersedia.
+        </p>
+
+        <PaketCombobox
+          value={selectedPaketId}
+          onChange={onSelectPaket}
+          options={comboboxOptions}
+          loading={paketLoading}
+          placeholder="Cari dan pilih paket pelatihan..."
+        />
+
+        {selectedPaket && (
+          <div className="paket-info-strip">
+            <div className="paket-info-item">
+              <CalendarClock size={16} />
+              <span>
+                Durasi Tes: <strong>{selectedPaket.durasiMenit} menit</strong>
+              </span>
+            </div>
+            {(selectedPaket.waktuMulai || selectedPaket.waktuSelesai) && (
+              <div className="paket-info-item">
+                <span>
+                  Jadwal:{" "}
+                  <strong>
+                    {formatSchedule(selectedPaket.waktuMulai)} –{" "}
+                    {formatSchedule(selectedPaket.waktuSelesai)}
+                  </strong>
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {selectedPaket && !isScheduleOpen && (
+          <div className="alert alert-warning" role="alert">
+            <AlertTriangle size={18} className="alert-icon" />
+            <div>
+              <strong>
+                {selectedPaket.statusTes === "BELUM_DIBUKA"
+                  ? "Tes Belum Dibuka"
+                  : "Tes Sudah Ditutup"}
+              </strong>
+              <p>
+                Saat ini tes untuk paket pelatihan ini tidak dalam jadwal aktif.
+                Silakan pilih paket pelatihan lain atau hubungi panitia.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Teks Consent */}
       <div className="consent-box">
         <p>
           Dengan ini, saya menyatakan bahwa saya memahami dan menyetujui bahwa
@@ -106,7 +210,7 @@ export function ConsentStep({
         <button
           type="button"
           className="btn btn-primary"
-          disabled={!agreed}
+          disabled={!canProceed}
           onClick={onNext}
         >
           <span>Lanjut ke Pengisian Data</span>

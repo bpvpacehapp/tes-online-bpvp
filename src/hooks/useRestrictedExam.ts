@@ -2,17 +2,20 @@ import { useEffect, useRef } from "react";
 
 interface UseRestrictedExamOptions {
   active: boolean;
+  paused?: boolean;
   onViolation: (reason: string) => void;
 }
 
 /**
- * Mengaktifkan mode restricted selama peserta mengerjakan soal:
+ * Mengaktifkan mode restricted selama peserta mengerjakan soal (Step 3):
  * - Memblokir tombol F12, shortcut inspeksi/source, klik kanan, serta copy/cut.
- * - Menggagalkan sesi dan mengembalikan ke halaman awal jika peserta mencoba
- *   mengambil data di luar aplikasi atau berpindah ke aplikasi/tab lain.
+ * - Jika peserta mencoba request jawaban, membuka F12/DevTools, atau berpindah
+ *   tab/aplikasi lain, memicu callback onViolation agar muncul modal peringatan,
+ *   jawaban dikosongkan, dan peserta mengulang dari soal nomor 1 di Step 3.
  */
 export function useRestrictedExam({
   active,
+  paused = false,
   onViolation,
 }: UseRestrictedExamOptions): void {
   const triggeredRef = useRef(false);
@@ -23,13 +26,19 @@ export function useRestrictedExam({
   }, [onViolation]);
 
   useEffect(() => {
+    if (!paused) {
+      triggeredRef.current = false;
+    }
+  }, [paused]);
+
+  useEffect(() => {
     if (!active) {
       triggeredRef.current = false;
       return;
     }
 
     const triggerViolation = (reason: string) => {
-      if (triggeredRef.current) return;
+      if (paused || triggeredRef.current) return;
       triggeredRef.current = true;
       onViolationRef.current(reason);
     };
@@ -47,7 +56,7 @@ export function useRestrictedExam({
         e.preventDefault();
         e.stopPropagation();
         triggerViolation(
-          "Aktivitas terlarang terdeteksi. Sesi tes dibatalkan dan seluruh jawaban dikosongkan."
+          "Aktivitas terlarang terdeteksi pada perangkat Anda. Seluruh jawaban telah dihapus dan Anda harus mengulang dari soal nomor 1."
         );
         return;
       }
@@ -55,11 +64,17 @@ export function useRestrictedExam({
       if (ctrlOrMeta && ["c", "x", "a"].includes(key)) {
         e.preventDefault();
         e.stopPropagation();
+        triggerViolation(
+          "Tindakan menyalin atau mengambil konten soal terdeteksi. Seluruh jawaban telah dihapus dan Anda harus mengulang dari soal nomor 1."
+        );
       }
     };
 
     const handleContextMenu = (e: MouseEvent) => {
       e.preventDefault();
+      triggerViolation(
+        "Akses menu konteks tidak diizinkan selama tes berlangsung. Seluruh jawaban telah dihapus dan Anda harus mengulang dari soal nomor 1."
+      );
     };
 
     const handleCopyOrCut = (e: ClipboardEvent) => {
@@ -69,17 +84,16 @@ export function useRestrictedExam({
     const handleVisibilityChange = () => {
       if (document.hidden) {
         triggerViolation(
-          "Anda terdeteksi meninggalkan halaman tes. Sesi dibatalkan dan seluruh jawaban dikosongkan."
+          "Anda terdeteksi meninggalkan halaman atau berpindah tab. Seluruh jawaban telah dihapus dan Anda harus mengulang dari soal nomor 1."
         );
       }
     };
 
     const handleWindowBlur = () => {
-      // Beri jeda singkat untuk memastikan fokus benar-benar keluar dari dokumen
       window.setTimeout(() => {
         if (!document.hasFocus()) {
           triggerViolation(
-            "Anda terdeteksi membuka aplikasi atau jendela lain. Sesi dibatalkan dan seluruh jawaban dikosongkan."
+            "Anda terdeteksi membuka aplikasi atau jendela lain. Seluruh jawaban telah dihapus dan Anda harus mengulang dari soal nomor 1."
           );
         }
       }, 150);
@@ -100,5 +114,5 @@ export function useRestrictedExam({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("blur", handleWindowBlur);
     };
-  }, [active]);
+  }, [active, paused]);
 }
