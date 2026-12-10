@@ -6,9 +6,9 @@ interface StepperHeaderProps {
 }
 
 const STEPS = [
-  { id: 1, title: "Persetujuan Data", key: "consent" },
-  { id: 2, title: "Pengisian Biodata", key: "personal-data" },
-  { id: 3, title: "Tes Online (50 Soal)", key: "exam" },
+  { id: 1, title: "Persetujuan Data", shortTitle: "Persetujuan", key: "consent" },
+  { id: 2, title: "Pengisian Biodata", shortTitle: "Biodata", key: "personal-data" },
+  { id: 3, title: "Tes Online (50 Soal)", shortTitle: "Tes Online", key: "exam" },
 ] as const;
 
 function getActiveStepNumber(step: ExamStep): number {
@@ -39,7 +39,7 @@ export function StepperHeader({ currentStep }: StepperHeaderProps) {
               className="brand-logo"
             />
           </div>
-          <div>
+          <div className="brand-text">
             <h1 className="brand-title">Tes Online Seleksi Peserta</h1>
             <p className="brand-subtitle">
               Balai Pelatihan Vokasi dan Produktivitas Banda Aceh
@@ -47,28 +47,23 @@ export function StepperHeader({ currentStep }: StepperHeaderProps) {
           </div>
         </div>
 
-        <nav aria-label="Tahapan Tes" className="stepper">
-          {STEPS.map((step, index) => {
+        <nav aria-label="Tahapan Tes" className="stepper-rail">
+          {STEPS.map((step) => {
             const isDone = activeNum > step.id;
             const isActive = activeNum === step.id;
             return (
-              <div key={step.id} className="stepper-item-wrap">
-                <div
-                  className={`stepper-item ${isActive ? "is-active" : ""} ${
-                    isDone ? "is-done" : ""
-                  }`}
-                >
-                  <span className="stepper-badge">
-                    {isDone ? <Check size={14} strokeWidth={3} /> : step.id}
-                  </span>
-                  <span className="stepper-label">{step.title}</span>
-                </div>
-                {index < STEPS.length - 1 && (
-                  <div
-                    className={`stepper-line ${isDone ? "is-done" : ""}`}
-                    aria-hidden="true"
-                  />
-                )}
+              <div
+                key={step.id}
+                aria-current={isActive ? "step" : undefined}
+                className={`stepper-segment ${isActive ? "is-active" : ""} ${
+                  isDone ? "is-done" : ""
+                }`}
+              >
+                <span className="stepper-badge">
+                  {isDone ? <Check size={14} strokeWidth={3} /> : step.id}
+                </span>
+                <span className="stepper-label-full">{step.title}</span>
+                <span className="stepper-label-short">{step.shortTitle}</span>
               </div>
             );
           })}
