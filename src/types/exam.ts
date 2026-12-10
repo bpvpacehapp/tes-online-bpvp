@@ -18,8 +18,8 @@ export const PENDIDIKAN_OPTIONS = [
 export const JENIS_KELAMIN_OPTIONS = ["LAKI-LAKI", "PEREMPUAN"] as const;
 
 export const STATUS_PENDIDIKAN_OPTIONS = [
-  "Tidak, Saya sedang tidak menempuh/melaksanakan pendidikan dasar atau tinggi",
   "Ya, Saya sedang menempuh/melaksanakan pendidikan dasar atau tinggi",
+  "Tidak, Saya sedang tidak menempuh/melaksanakan pendidikan dasar atau tinggi",
 ] as const;
 
 export interface PaketPelatihanOption {

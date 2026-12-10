@@ -32,11 +32,18 @@ export function StepperHeader({ currentStep }: StepperHeaderProps) {
     <header className="app-header">
       <div className="container">
         <div className="brand-row">
+          <div className="brand-logo-wrap">
+            <img
+              src="/favicon.png"
+              alt="Logo BPVP Banda Aceh"
+              className="brand-logo"
+            />
+          </div>
           <div>
-            <p className="brand-eyebrow">
-              Kementerian Ketenagakerjaan RI • BPVP Banda Aceh
+            <h1 className="brand-title">Tes Online Seleksi Peserta</h1>
+            <p className="brand-subtitle">
+              Balai Pelatihan Vokasi dan Produktivitas Banda Aceh
             </p>
-            <h1 className="brand-title">Tes Online Seleksi Peserta Pelatihan</h1>
           </div>
         </div>
 

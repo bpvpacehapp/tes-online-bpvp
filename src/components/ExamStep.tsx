@@ -167,7 +167,7 @@ export function ExamStep({
           </button>
 
           <div className="action-right-group">
-            {currentIndex < totalQuestions - 1 ? (
+            {currentIndex < totalQuestions - 1 && (
               <button
                 type="button"
                 className="btn btn-primary"
@@ -180,18 +180,6 @@ export function ExamStep({
               >
                 <span>Berikutnya</span>
                 <ArrowRight size={18} />
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-success"
-                disabled={isSubmitting}
-                onClick={() => setConfirmModalOpen(true)}
-              >
-                <Send size={18} />
-                <span>
-                  {isSubmitting ? "Mengirim..." : "Selesai & Kirim Jawaban"}
-                </span>
               </button>
             )}
           </div>

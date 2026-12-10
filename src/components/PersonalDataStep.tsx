@@ -1,5 +1,12 @@
-import { useState } from "react";
-import { ArrowLeft, ArrowRight, ExternalLink, UserCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ExternalLink,
+  UserCheck,
+} from "lucide-react";
 import {
   JENIS_KELAMIN_OPTIONS,
   PENDIDIKAN_OPTIONS,
@@ -67,6 +74,18 @@ export function PersonalDataStep({
   onNext,
 }: PersonalDataStepProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [eduOpen, setEduOpen] = useState(false);
+  const eduRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (eduRef.current && !eduRef.current.contains(e.target as Node)) {
+        setEduOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
 
   const updateField = <K extends keyof PersonalData>(
     key: K,
@@ -141,28 +160,31 @@ export function PersonalDataStep({
           )}
         </div>
 
-        {/* 3. Jenis Kelamin */}
+        {/* 3. Jenis Kelamin (Radio) */}
         <div className="form-field">
-          <label htmlFor="jenisKelamin">
+          <label>
             Jenis Kelamin <span className="required">*</span>
           </label>
-          <select
-            id="jenisKelamin"
-            value={value.jenisKelamin}
-            onChange={(e) =>
-              updateField(
-                "jenisKelamin",
-                e.target.value as PersonalData["jenisKelamin"]
-              )
-            }
-          >
-            <option value="">-- Pilih Jenis Kelamin --</option>
-            {JENIS_KELAMIN_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
+          <div className="radio-grid-2" role="radiogroup" aria-label="Jenis Kelamin">
+            {JENIS_KELAMIN_OPTIONS.map((opt) => {
+              const checked = value.jenisKelamin === opt;
+              return (
+                <label
+                  key={opt}
+                  className={`radio-card ${checked ? "is-checked" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="jenisKelamin"
+                    value={opt}
+                    checked={checked}
+                    onChange={() => updateField("jenisKelamin", opt)}
+                  />
+                  <span>{opt === "LAKI-LAKI" ? "Laki-laki" : "Perempuan"}</span>
+                </label>
+              );
+            })}
+          </div>
           {errors.jenisKelamin && (
             <span className="field-error">{errors.jenisKelamin}</span>
           )}
@@ -291,34 +313,64 @@ export function PersonalDataStep({
           )}
         </div>
 
-        {/* 9. Pendidikan Terakhir */}
+        {/* 9. Pendidikan Terakhir (Custom Dropdown konsisten) */}
         <div className="form-field">
-          <label htmlFor="pendidikanTerakhir">
+          <label id="pendidikan-label">
             Pendidikan Terakhir <span className="required">*</span>
           </label>
-          <select
-            id="pendidikanTerakhir"
-            value={value.pendidikanTerakhir}
-            onChange={(e) =>
-              updateField(
-                "pendidikanTerakhir",
-                e.target.value as PersonalData["pendidikanTerakhir"]
-              )
-            }
-          >
-            <option value="">-- Pilih Pendidikan Terakhir --</option>
-            {PENDIDIKAN_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
+          <div className="combobox" ref={eduRef}>
+            <button
+              type="button"
+              aria-labelledby="pendidikan-label"
+              aria-haspopup="listbox"
+              aria-expanded={eduOpen}
+              className={`select-trigger ${eduOpen ? "is-open" : ""}`}
+              onClick={() => setEduOpen((prev) => !prev)}
+            >
+              <span
+                className={
+                  value.pendidikanTerakhir ? "select-value" : "select-placeholder"
+                }
+              >
+                {value.pendidikanTerakhir || "-- Pilih Pendidikan Terakhir --"}
+              </span>
+              <ChevronDown
+                size={18}
+                className={`select-chevron ${eduOpen ? "is-rotated" : ""}`}
+              />
+            </button>
+
+            {eduOpen && (
+              <ul className="combobox-menu" role="listbox">
+                {PENDIDIKAN_OPTIONS.map((opt) => {
+                  const isSelected = value.pendidikanTerakhir === opt;
+                  return (
+                    <li key={opt} role="option" aria-selected={isSelected}>
+                      <button
+                        type="button"
+                        className={`combobox-option ${isSelected ? "is-selected" : ""}`}
+                        onClick={() => {
+                          updateField("pendidikanTerakhir", opt);
+                          setEduOpen(false);
+                        }}
+                      >
+                        <span className="combobox-option-label">{opt}</span>
+                        {isSelected && (
+                          <Check size={16} className="combobox-check" />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
           {errors.pendidikanTerakhir && (
             <span className="field-error">{errors.pendidikanTerakhir}</span>
           )}
         </div>
 
-        {/* 10. Sedang Menempuh Pendidikan Dasar atau Tinggi */}
+        {/* 10. Sedang Menempuh Pendidikan Dasar atau Tinggi (Ya di awal, Tidak di kedua) */}
         <div className="form-field">
           <label>
             Apakah anda sedang menempuh/melaksanakan pendidikan dasar atau
