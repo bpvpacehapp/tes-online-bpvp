@@ -60,8 +60,11 @@ export function ConsentStep({
   const isScheduleOpen = selectedPaket
     ? selectedPaket.statusTes === "DIBUKA"
     : false;
+  const hasQuestions = selectedPaket ? selectedPaket.hasQuestions : false;
 
-  const canProceed = Boolean(selectedPaket && isScheduleOpen && agreed);
+  const canProceed = Boolean(
+    selectedPaket && isScheduleOpen && hasQuestions && agreed
+  );
 
   return (
     <section className="card">
@@ -95,8 +98,25 @@ export function ConsentStep({
           onChange={onSelectPaket}
           options={comboboxOptions}
           loading={paketLoading}
-          placeholder="Cari dan pilih paket pelatihan..."
+          placeholder={
+            !paketLoading && pakets.length === 0
+              ? "Belum ada paket pelatihan yang aktif"
+              : "Cari dan pilih paket pelatihan..."
+          }
         />
+
+        {!paketLoading && pakets.length === 0 && (
+          <div className="alert alert-warning" role="alert">
+            <AlertTriangle size={18} className="alert-icon" />
+            <div>
+              <strong>Belum Ada Paket Pelatihan Aktif</strong>
+              <p>
+                Saat ini belum ada paket pelatihan yang diaktifkan untuk tes
+                online. Silakan hubungi panitia BPVP Banda Aceh.
+              </p>
+            </div>
+          </div>
+        )}
 
         {selectedPaket && (
           <div className="paket-info-strip">
@@ -104,6 +124,16 @@ export function ConsentStep({
               <CalendarClock size={16} />
               <span>
                 Durasi Tes: <strong>{selectedPaket.durasiMenit} menit</strong>
+              </span>
+            </div>
+            <div className="paket-info-item">
+              <span>
+                Jumlah Soal:{" "}
+                <strong>
+                  {selectedPaket.hasQuestions
+                    ? `${selectedPaket.totalSoal} soal`
+                    : "Masih kosong (0 soal)"}
+                </strong>
               </span>
             </div>
             {(selectedPaket.waktuMulai || selectedPaket.waktuSelesai) && (
@@ -117,6 +147,19 @@ export function ConsentStep({
                 </span>
               </div>
             )}
+          </div>
+        )}
+
+        {selectedPaket && !hasQuestions && (
+          <div className="alert alert-warning" role="alert">
+            <AlertTriangle size={18} className="alert-icon" />
+            <div>
+              <strong>Soal Masih Kosong</strong>
+              <p>
+                Paket pelatihan ini sudah aktif, namun soal tes belum tersedia.
+                Silakan pilih paket lain atau hubungi panitia.
+              </p>
+            </div>
           </div>
         )}
 

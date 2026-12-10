@@ -31,6 +31,8 @@ export interface PaketPelatihanOption {
   waktuMulai: string | null;
   waktuSelesai: string | null;
   statusTes: "BELUM_DIBUKA" | "DIBUKA" | "DITUTUP";
+  totalSoal: number;
+  hasQuestions: boolean;
 }
 
 export interface ConsentData {

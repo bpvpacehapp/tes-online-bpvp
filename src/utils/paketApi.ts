@@ -11,6 +11,8 @@ const FALLBACK_PAKETS: PaketPelatihanOption[] = [
     waktuMulai: null,
     waktuSelesai: null,
     statusTes: "DIBUKA",
+    totalSoal: DUMMY_QUESTIONS.length,
+    hasQuestions: true,
   },
   {
     id: "sample-pbk-batch-2-2026",
@@ -21,16 +23,8 @@ const FALLBACK_PAKETS: PaketPelatihanOption[] = [
     waktuMulai: null,
     waktuSelesai: null,
     statusTes: "DIBUKA",
-  },
-  {
-    id: "sample-mtu-batch-1-2026",
-    namaPaket: "Mobile Training Unit (MTU) - Batch I (2026)",
-    tahun: 2026,
-    batch: 1,
-    durasiMenit: 60,
-    waktuMulai: null,
-    waktuSelesai: null,
-    statusTes: "DIBUKA",
+    totalSoal: DUMMY_QUESTIONS.length,
+    hasQuestions: true,
   },
 ];
 
@@ -79,6 +73,8 @@ export async function fetchPaketPelatihanList(): Promise<FetchPaketResult> {
         tahun?: number;
         batch?: number;
         durasiMenit?: number;
+        totalSoal?: number;
+        hasQuestions?: boolean;
         waktuMulai?: string | null;
         waktuSelesai?: string | null;
         tglMulaiTesTulis?: string | null;
@@ -91,6 +87,13 @@ export async function fetchPaketPelatihanList(): Promise<FetchPaketResult> {
     const pakets: PaketPelatihanOption[] = rawList.map((item) => {
       const waktuMulai = item.waktuMulai ?? item.tglMulaiTesTulis ?? null;
       const waktuSelesai = item.waktuSelesai ?? item.tglAkhirTesTulis ?? null;
+      const totalSoal =
+        typeof item.totalSoal === "number" ? item.totalSoal : 0;
+      const hasQuestions =
+        typeof item.hasQuestions === "boolean"
+          ? item.hasQuestions
+          : totalSoal > 0;
+
       return {
         id: item.id,
         namaPaket:
@@ -98,19 +101,22 @@ export async function fetchPaketPelatihanList(): Promise<FetchPaketResult> {
           `${item.jenisPelatihan?.jenisPelatihan ?? "Paket Pelatihan"} - Batch ${item.batch ?? 1} (${item.tahun ?? 2026})`,
         tahun: item.tahun ?? 2026,
         batch: item.batch ?? 1,
-        durasiMenit: item.durasiMenit && item.durasiMenit > 0 ? item.durasiMenit : 60,
+        durasiMenit:
+          item.durasiMenit && item.durasiMenit > 0 ? item.durasiMenit : 60,
         waktuMulai,
         waktuSelesai,
         statusTes: computeTesStatus(waktuMulai, waktuSelesai),
+        totalSoal,
+        hasQuestions,
       };
     });
 
     return {
-      pakets: pakets.length > 0 ? pakets : FALLBACK_PAKETS,
-      source: pakets.length > 0 ? "api" : "fallback",
+      pakets,
+      source: "api",
     };
   } catch {
-    return { pakets: FALLBACK_PAKETS, source: "fallback" };
+    return { pakets: [], source: "api" };
   }
 }
 
@@ -131,13 +137,10 @@ export async function fetchQuestionsForPaket(
       headers["x-api-key"] = apiKey;
     }
     const res = await fetch(url.toString(), { headers });
-    if (!res.ok) return DUMMY_QUESTIONS;
+    if (!res.ok) return [];
     const json = (await res.json()) as { data?: Question[] };
-    if (Array.isArray(json.data) && json.data.length > 0) {
-      return json.data;
-    }
-    return DUMMY_QUESTIONS;
+    return Array.isArray(json.data) ? json.data : [];
   } catch {
-    return DUMMY_QUESTIONS;
+    return [];
   }
 }
