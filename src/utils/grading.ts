@@ -5,6 +5,7 @@ import type {
   GradingResult,
   PaketPelatihanOption,
   PersonalData,
+  ProgramPelatihanOption,
   Question,
 } from "../types/exam";
 
@@ -52,12 +53,13 @@ export function gradeAnswers(
 
 export function buildSubmissionPayload(
   paket: PaketPelatihanOption,
+  program: ProgramPelatihanOption | null,
   consent: ConsentData,
   personalData: PersonalData,
   grading: GradingResult
 ): ExamSubmissionPayload {
   return {
-    schemaVersion: "1.1.0",
+    schemaVersion: "1.2.0",
     submittedAt: new Date().toISOString(),
     paketPelatihan: {
       id: paket.id,
@@ -66,6 +68,7 @@ export function buildSubmissionPayload(
       batch: paket.batch,
       durasiMenit: paket.durasiMenit,
     },
+    programPelatihan: program,
     consent: {
       agreed: consent.agreed,
       agreedAt: consent.agreedAt,

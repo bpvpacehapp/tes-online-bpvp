@@ -24,6 +24,20 @@ interface PersonalDataStepProps {
 
 type FieldErrors = Partial<Record<keyof PersonalData, string>>;
 
+const FIELD_ORDER: Array<keyof PersonalData> = [
+  "nik",
+  "namaLengkap",
+  "jenisKelamin",
+  "tempatLahir",
+  "tanggalLahir",
+  "alamat",
+  "nomorWhatsapp",
+  "emailSiapKerja",
+  "kodePendaftaranSiapKerja",
+  "pendidikanTerakhir",
+  "sedangMenempuhPendidikan",
+];
+
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
 
 function isoToDdMmYyyy(iso: string): string {
@@ -77,7 +91,11 @@ function validatePersonalData(data: PersonalData): FieldErrors {
   const errors: FieldErrors = {};
 
   if (!/^\d{16}$/.test(data.nik.trim())) {
-    errors.nik = "NIK wajib diisi 16 digit angka sesuai KTP.";
+    const len = data.nik.trim().length;
+    errors.nik =
+      len === 0
+        ? "NIK wajib diisi 16 digit angka sesuai KTP."
+        : `NIK harus tepat 16 digit angka (saat ini ${len}/16 digit).`;
   }
   if (data.namaLengkap.trim().length < 2) {
     errors.namaLengkap = "Nama lengkap (tanpa gelar) wajib diisi.";
@@ -157,6 +175,19 @@ export function PersonalDataStep({
     const validationErrors = validatePersonalData(value);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      const firstInvalidKey = FIELD_ORDER.find((key) => validationErrors[key]);
+      if (firstInvalidKey) {
+        const fieldEl = document.querySelector(
+          `[data-field="${firstInvalidKey}"]`
+        ) as HTMLElement | null;
+        if (fieldEl) {
+          fieldEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          const focusable = fieldEl.querySelector(
+            "input, textarea, button, select"
+          ) as HTMLElement | null;
+          focusable?.focus({ preventScroll: true });
+        }
+      }
       return;
     }
     onNext();
@@ -179,7 +210,7 @@ export function PersonalDataStep({
 
       <form onSubmit={handleSubmit} noValidate className="form-grid">
         {/* 1. NIK */}
-        <div className="form-field">
+        <div className="form-field" data-field="nik">
           <label htmlFor="nik">
             NIK <span className="required">*</span>
           </label>
@@ -187,6 +218,7 @@ export function PersonalDataStep({
             id="nik"
             type="text"
             inputMode="numeric"
+            minLength={16}
             maxLength={16}
             placeholder="Masukkan 16 digit NIK"
             value={value.nik}
@@ -194,11 +226,16 @@ export function PersonalDataStep({
               updateField("nik", e.target.value.replace(/\D/g, "").slice(0, 16))
             }
           />
+          {value.nik.length > 0 && value.nik.length < 16 && !errors.nik && (
+            <span className="field-hint">
+              {value.nik.length}/16 digit angka
+            </span>
+          )}
           {errors.nik && <span className="field-error">{errors.nik}</span>}
         </div>
 
         {/* 2. Nama Lengkap (Tanpa Gelar) */}
-        <div className="form-field">
+        <div className="form-field" data-field="namaLengkap">
           <label htmlFor="namaLengkap">
             Nama Lengkap (Tanpa Gelar) <span className="required">*</span>
           </label>
@@ -215,7 +252,7 @@ export function PersonalDataStep({
         </div>
 
         {/* 3. Jenis Kelamin (Radio) */}
-        <div className="form-field">
+        <div className="form-field" data-field="jenisKelamin">
           <label>
             Jenis Kelamin <span className="required">*</span>
           </label>
@@ -246,7 +283,7 @@ export function PersonalDataStep({
 
         {/* 4. Tempat, Tanggal Lahir */}
         <div className="form-row-2">
-          <div className="form-field">
+          <div className="form-field" data-field="tempatLahir">
             <label htmlFor="tempatLahir">
               Tempat Lahir <span className="required">*</span>
             </label>
@@ -262,7 +299,7 @@ export function PersonalDataStep({
             )}
           </div>
 
-          <div className="form-field">
+          <div className="form-field" data-field="tanggalLahir">
             <label htmlFor="tanggalLahir">
               Tanggal Lahir <span className="required">*</span>
             </label>
@@ -324,7 +361,7 @@ export function PersonalDataStep({
         </div>
 
         {/* 5. Alamat */}
-        <div className="form-field">
+        <div className="form-field" data-field="alamat">
           <label htmlFor="alamat">
             Alamat <span className="required">*</span>
           </label>
@@ -341,7 +378,7 @@ export function PersonalDataStep({
         </div>
 
         {/* 6. Nomor WhatsApp */}
-        <div className="form-field">
+        <div className="form-field" data-field="nomorWhatsapp">
           <label htmlFor="nomorWhatsapp">
             Nomor WhatsApp <span className="required">*</span>
           </label>
@@ -359,7 +396,7 @@ export function PersonalDataStep({
         </div>
 
         {/* 7. Email Akun Siap Kerja */}
-        <div className="form-field">
+        <div className="form-field" data-field="emailSiapKerja">
           <label htmlFor="emailSiapKerja">
             Email <span className="required">*</span>
           </label>
@@ -379,7 +416,7 @@ export function PersonalDataStep({
         </div>
 
         {/* 8. Kode/Nomor Pendaftaran Siap Kerja */}
-        <div className="form-field">
+        <div className="form-field" data-field="kodePendaftaranSiapKerja">
           <label htmlFor="kodePendaftaranSiapKerja">
             Kode/Nomor Pendaftaran Siap Kerja <span className="required">*</span>
           </label>
@@ -413,7 +450,7 @@ export function PersonalDataStep({
         </div>
 
         {/* 9. Pendidikan Terakhir (Custom Dropdown konsisten) */}
-        <div className="form-field">
+        <div className="form-field" data-field="pendidikanTerakhir">
           <label id="pendidikan-label">
             Pendidikan Terakhir <span className="required">*</span>
           </label>
@@ -470,7 +507,7 @@ export function PersonalDataStep({
         </div>
 
         {/* 10. Sedang Menempuh Pendidikan Dasar atau Tinggi (Ya di awal, Tidak di kedua) */}
-        <div className="form-field">
+        <div className="form-field" data-field="sedangMenempuhPendidikan">
           <label>
             Apakah anda sedang menempuh/melaksanakan pendidikan dasar atau
             tinggi? <span className="required">*</span>

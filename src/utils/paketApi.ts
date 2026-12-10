@@ -13,6 +13,15 @@ const FALLBACK_PAKETS: PaketPelatihanOption[] = [
     statusTes: "DIBUKA",
     totalSoal: DUMMY_QUESTIONS.length,
     hasQuestions: true,
+    programs: [
+      {
+        id: "sample-prog-1",
+        programId: "prog-1",
+        namaProgram: "Junior Web Developer",
+        kelas: 1,
+        lokasi: "BPVP Banda Aceh",
+      },
+    ],
   },
   {
     id: "sample-pbk-batch-2-2026",
@@ -25,6 +34,15 @@ const FALLBACK_PAKETS: PaketPelatihanOption[] = [
     statusTes: "DIBUKA",
     totalSoal: DUMMY_QUESTIONS.length,
     hasQuestions: true,
+    programs: [
+      {
+        id: "sample-prog-2",
+        programId: "prog-2",
+        namaProgram: "Desain Grafis Muda",
+        kelas: 1,
+        lokasi: "BPVP Banda Aceh",
+      },
+    ],
   },
 ];
 
@@ -80,6 +98,13 @@ export async function fetchPaketPelatihanList(): Promise<FetchPaketResult> {
         tglMulaiTesTulis?: string | null;
         tglAkhirTesTulis?: string | null;
         jenisPelatihan?: { jenisPelatihan?: string };
+        programs?: Array<{
+          id: string;
+          programId?: string;
+          namaProgram?: string;
+          kelas?: number;
+          lokasi?: string | null;
+        }>;
       }>;
     };
 
@@ -108,6 +133,15 @@ export async function fetchPaketPelatihanList(): Promise<FetchPaketResult> {
         statusTes: computeTesStatus(waktuMulai, waktuSelesai),
         totalSoal,
         hasQuestions,
+        programs: Array.isArray(item.programs)
+          ? item.programs.map((pr) => ({
+              id: pr.id,
+              programId: pr.programId ?? pr.id,
+              namaProgram: pr.namaProgram ?? "Program Pelatihan",
+              kelas: pr.kelas ?? 1,
+              lokasi: pr.lokasi ?? null,
+            }))
+          : [],
       };
     });
 

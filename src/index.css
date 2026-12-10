@@ -877,6 +877,12 @@ body {
   flex-shrink: 0;
 }
 
+.program-selector-sub {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
 .paket-selector-header label {
   cursor: pointer;
 }

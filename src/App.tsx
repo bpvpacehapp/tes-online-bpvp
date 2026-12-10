@@ -52,6 +52,7 @@ export function App() {
   const [pakets, setPakets] = useState<PaketPelatihanOption[]>([]);
   const [paketLoading, setPaketLoading] = useState(true);
   const [selectedPaketId, setSelectedPaketId] = useState("");
+  const [selectedProgramId, setSelectedProgramId] = useState("");
   const [questions, setQuestions] = useState<Question[]>(DUMMY_QUESTIONS);
 
   const [consent, setConsent] = useState<ConsentData>(INITIAL_CONSENT);
@@ -82,6 +83,8 @@ export function App() {
 
   const selectedPaket =
     pakets.find((p) => p.id === selectedPaketId) ?? null;
+  const selectedProgram =
+    selectedPaket?.programs.find((pr) => pr.id === selectedProgramId) ?? null;
 
   // Aturan baru: pelanggaran saat tes tetap di Step 3, hapus seluruh jawaban,
   // kembali ke soal nomor 1, dan tampilkan modal peringatan.
@@ -100,6 +103,7 @@ export function App() {
 
   const resetFullSession = useCallback(() => {
     setSelectedPaketId("");
+    setSelectedProgramId("");
     setConsent(INITIAL_CONSENT);
     setPersonalData(INITIAL_PERSONAL_DATA);
     setAnswers({});
@@ -144,6 +148,7 @@ export function App() {
       const grading = gradeAnswers(questions, answers);
       const payload = buildSubmissionPayload(
         selectedPaket,
+        selectedProgram,
         consent,
         personalData,
         grading
@@ -173,7 +178,12 @@ export function App() {
             pakets={pakets}
             paketLoading={paketLoading}
             selectedPaketId={selectedPaketId}
-            onSelectPaket={setSelectedPaketId}
+            onSelectPaket={(id) => {
+              setSelectedPaketId(id);
+              setSelectedProgramId("");
+            }}
+            selectedProgramId={selectedProgramId}
+            onSelectProgram={setSelectedProgramId}
             agreed={consent.agreed}
             onToggleAgree={handleToggleConsent}
             onNext={() => {

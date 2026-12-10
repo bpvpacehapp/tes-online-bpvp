@@ -13,6 +13,8 @@ interface ConsentStepProps {
   paketLoading: boolean;
   selectedPaketId: string;
   onSelectPaket: (paketId: string) => void;
+  selectedProgramId: string;
+  onSelectProgram: (programId: string) => void;
   agreed: boolean;
   onToggleAgree: (agreed: boolean) => void;
   onNext: () => void;
@@ -38,6 +40,8 @@ export function ConsentStep({
   paketLoading,
   selectedPaketId,
   onSelectPaket,
+  selectedProgramId,
+  onSelectProgram,
   agreed,
   onToggleAgree,
   onNext,
@@ -57,13 +61,27 @@ export function ConsentStep({
     }`,
   }));
 
+  const programOptions: ComboboxOption[] = (selectedPaket?.programs ?? []).map(
+    (prog) => ({
+      value: prog.id,
+      label: prog.namaProgram,
+      meta: prog.lokasi ?? undefined,
+    })
+  );
+
   const isScheduleOpen = selectedPaket
     ? selectedPaket.statusTes === "DIBUKA"
     : false;
   const hasQuestions = selectedPaket ? selectedPaket.hasQuestions : false;
+  const needsProgram = (selectedPaket?.programs.length ?? 0) > 0;
+  const hasProgramSelected = needsProgram ? Boolean(selectedProgramId) : true;
 
   const canProceed = Boolean(
-    selectedPaket && isScheduleOpen && hasQuestions && agreed
+    selectedPaket &&
+      isScheduleOpen &&
+      hasQuestions &&
+      hasProgramSelected &&
+      agreed
   );
 
   return (
@@ -114,6 +132,27 @@ export function ConsentStep({
                 online. Silakan hubungi panitia BPVP Banda Aceh.
               </p>
             </div>
+          </div>
+        )}
+
+        {selectedPaket && needsProgram && (
+          <div className="program-selector-sub">
+            <div className="paket-selector-header">
+              <Layers size={18} />
+              <label>
+                Pilih Program Pelatihan yang Diikuti{" "}
+                <span className="required">*</span>
+              </label>
+            </div>
+            <p className="field-desc">
+              Pilih program pelatihan sesuai pendaftaran Anda pada paket ini.
+            </p>
+            <PaketCombobox
+              value={selectedProgramId}
+              onChange={onSelectProgram}
+              options={programOptions}
+              placeholder="Cari dan pilih program pelatihan..."
+            />
           </div>
         )}
 

@@ -22,6 +22,14 @@ export const STATUS_PENDIDIKAN_OPTIONS = [
   "Tidak, Saya sedang tidak menempuh/melaksanakan pendidikan dasar atau tinggi",
 ] as const;
 
+export interface ProgramPelatihanOption {
+  id: string;
+  programId: string;
+  namaProgram: string;
+  kelas: number;
+  lokasi: string | null;
+}
+
 export interface PaketPelatihanOption {
   id: string;
   namaPaket: string;
@@ -33,6 +41,7 @@ export interface PaketPelatihanOption {
   statusTes: "BELUM_DIBUKA" | "DIBUKA" | "DITUTUP";
   totalSoal: number;
   hasQuestions: boolean;
+  programs: ProgramPelatihanOption[];
 }
 
 export interface ConsentData {
@@ -94,6 +103,7 @@ export interface ExamSubmissionPayload {
     batch: number;
     durasiMenit: number;
   };
+  programPelatihan: ProgramPelatihanOption | null;
   consent: ConsentData;
   peserta: PersonalData;
   hasilTes: {

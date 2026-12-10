@@ -52,6 +52,12 @@ export function ResultStep({ payload, onRestart }: ResultStepProps) {
                 <dt>Paket Pelatihan</dt>
                 <dd>{payload.paketPelatihan.namaPaket}</dd>
               </div>
+              {payload.programPelatihan && (
+                <div>
+                  <dt>Program Pelatihan</dt>
+                  <dd>{payload.programPelatihan.namaProgram}</dd>
+                </div>
+              )}
               <div>
                 <dt>NIK</dt>
                 <dd>{payload.peserta.nik}</dd>
