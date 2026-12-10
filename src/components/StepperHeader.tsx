@@ -8,7 +8,7 @@ interface StepperHeaderProps {
 const STEPS = [
   { id: 1, title: "Persetujuan Data", shortTitle: "Persetujuan", key: "consent" },
   { id: 2, title: "Pengisian Biodata", shortTitle: "Biodata", key: "personal-data" },
-  { id: 3, title: "Tes Online (50 Soal)", shortTitle: "Tes Online", key: "exam" },
+  { id: 3, title: "Tes Online", shortTitle: "Tes Online", key: "exam" },
 ] as const;
 
 function getActiveStepNumber(step: ExamStep): number {
