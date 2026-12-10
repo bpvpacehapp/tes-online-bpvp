@@ -885,8 +885,13 @@ body {
   gap: 8px;
   color: var(--primary);
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
+  line-height: 1.4;
   margin-bottom: 4px;
+}
+
+.paket-selector-header svg {
+  flex-shrink: 0;
 }
 
 .paket-selector-header label {
@@ -1300,6 +1305,26 @@ body {
   .paket-selector-box,
   .consent-box {
     padding: 14px 16px;
+  }
+
+  .paket-selector-header {
+    font-size: 0.82rem;
+  }
+
+  .consent-box {
+    font-size: 0.87rem;
+  }
+
+  .question-text {
+    font-size: 0.97rem;
+  }
+
+  .option-btn {
+    font-size: 0.88rem;
+  }
+
+  .result-congrats-title {
+    font-size: 1.24rem;
   }
 
   .form-row-2,
