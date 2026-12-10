@@ -25,6 +25,13 @@ dist-ssr
 
 # env files
 .env
-.env*.local
+.env.*
+!.env.example
 
-.impeccable
+# Cloudflare / Wrangler
+.wrangler/
+.dev.vars
+
+# Coverage & local caches
+coverage/
+.impeccable/
