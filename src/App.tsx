@@ -230,7 +230,6 @@ export function App() {
         {step === "result" && submissionResult && (
           <ResultStep
             payload={submissionResult.payload}
-            submitResponse={submissionResult.submitResponse}
             onRestart={resetFullSession}
           />
         )}

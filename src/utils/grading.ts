@@ -113,10 +113,12 @@ export async function submitExamPayload(
     };
   }
 
+  const apiKey = import.meta.env.VITE_EXTERNAL_API_KEY as string | undefined;
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      ...(apiKey ? { "x-api-key": apiKey } : {}),
     },
     body: jsonBody,
   });

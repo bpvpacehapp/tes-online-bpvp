@@ -118,6 +118,7 @@ export async function fetchQuestionsForPaket(
   paketId: string
 ): Promise<Question[]> {
   const endpoint = import.meta.env.VITE_QUESTIONS_API_URL as string | undefined;
+  const apiKey = import.meta.env.VITE_EXTERNAL_API_KEY as string | undefined;
   if (!endpoint || !paketId) {
     return DUMMY_QUESTIONS;
   }
@@ -125,7 +126,11 @@ export async function fetchQuestionsForPaket(
   try {
     const url = new URL(endpoint);
     url.searchParams.set("paketId", paketId);
-    const res = await fetch(url.toString());
+    const headers: Record<string, string> = {};
+    if (apiKey) {
+      headers["x-api-key"] = apiKey;
+    }
+    const res = await fetch(url.toString(), { headers });
     if (!res.ok) return DUMMY_QUESTIONS;
     const json = (await res.json()) as { data?: Question[] };
     if (Array.isArray(json.data) && json.data.length > 0) {
