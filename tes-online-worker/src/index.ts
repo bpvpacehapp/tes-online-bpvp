@@ -50,6 +50,7 @@ interface SubmittedAnswer {
 }
 
 interface SubmitPayload {
+  startedAt?: string;
   submittedAt?: string;
   paketPelatihan?: {
     id?: string;
@@ -269,6 +270,7 @@ export default {
 
         const submissionId = crypto.randomUUID();
         const submittedAt = body.submittedAt || new Date().toISOString();
+        const startedAt = body.startedAt || submittedAt;
         const menempuhPendidikan = String(
           peserta.sedangMenempuhPendidikan || ""
         )
@@ -287,9 +289,9 @@ export default {
               pendidikan_terakhir, sedang_menempuh_pendidikan, menempuh_pendidikan,
               consent_agreed, consent_agreed_at,
               total_soal, dijawab, benar, salah, tidak_dijawab, nilai_akhir,
-              jawaban_json, synced_to_simpel, submitted_at
+              jawaban_json, synced_to_simpel, started_at, submitted_at
             ) VALUES (
-              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             )`
           )
           .bind(
@@ -320,6 +322,7 @@ export default {
             nilaiAkhir,
             JSON.stringify(gradedDetails),
             0,
+            startedAt,
             submittedAt
           )
           .run();

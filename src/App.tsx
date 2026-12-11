@@ -60,6 +60,7 @@ export function App() {
     INITIAL_PERSONAL_DATA
   );
   const [answers, setAnswers] = useState<AnswersMap>({});
+  const [examStartedAt, setExamStartedAt] = useState<string | null>(null);
   const [violationMessage, setViolationMessage] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -107,6 +108,7 @@ export function App() {
     setConsent(INITIAL_CONSENT);
     setPersonalData(INITIAL_PERSONAL_DATA);
     setAnswers({});
+    setExamStartedAt(null);
     setViolationMessage(null);
     setSubmissionResult(null);
     setSubmitError(null);
@@ -135,6 +137,7 @@ export function App() {
       setQuestions(loadedQuestions);
     }
     setAnswers({});
+    setExamStartedAt(new Date().toISOString());
     setViolationMessage(null);
     setStep("exam");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -151,7 +154,8 @@ export function App() {
         selectedProgram,
         consent,
         personalData,
-        grading
+        grading,
+        examStartedAt
       );
       const submitResponse = await submitExamPayload(payload);
       setSubmissionResult({ payload, submitResponse });
@@ -213,7 +217,11 @@ export function App() {
             participantName={personalData.namaLengkap || "Peserta"}
             paketName={selectedPaket.namaPaket}
             durationMinutes={selectedPaket.durasiMenit}
-            totalQuestions={questions.length}
+            totalQuestions={
+              selectedPaket.totalSoal > 0
+                ? selectedPaket.totalSoal
+                : questions.length
+            }
             onBack={() => {
               setStep("personal-data");
               window.scrollTo({ top: 0, behavior: "smooth" });

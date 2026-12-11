@@ -59,11 +59,14 @@ export function buildSubmissionPayload(
   program: ProgramPelatihanOption | null,
   consent: ConsentData,
   personalData: PersonalData,
-  grading: GradingResult
+  grading: GradingResult,
+  startedAt: string | null
 ): ExamSubmissionPayload {
+  const submittedAt = new Date().toISOString();
   return {
     schemaVersion: "1.2.0",
-    submittedAt: new Date().toISOString(),
+    startedAt: startedAt ?? submittedAt,
+    submittedAt,
     paketPelatihan: {
       id: paket.id,
       namaPaket: paket.namaPaket,

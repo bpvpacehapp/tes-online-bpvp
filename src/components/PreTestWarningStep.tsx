@@ -45,8 +45,7 @@ export function PreTestWarningStep({
           <li>
             Tes terdiri dari <strong>{totalQuestions} soal pilihan ganda</strong>{" "}
             berbasis teks dengan waktu pengerjaan{" "}
-            <strong>{durationMinutes} menit</strong> (poin 2 per soal benar,
-            nilai maksimum 100).
+            <strong>{durationMinutes} menit</strong>.
           </li>
           <li>
             Selama tes berlangsung, peserta{" "}

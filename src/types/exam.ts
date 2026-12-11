@@ -95,6 +95,7 @@ export interface GradingResult {
 
 export interface ExamSubmissionPayload {
   schemaVersion: string;
+  startedAt: string;
   submittedAt: string;
   paketPelatihan: {
     id: string;
