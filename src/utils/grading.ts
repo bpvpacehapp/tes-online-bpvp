@@ -9,16 +9,18 @@ import type {
   Question,
 } from "../types/exam";
 
-export const POINTS_PER_QUESTION = 2;
-
 export function gradeAnswers(
   questions: Question[],
   answers: AnswersMap
 ): GradingResult {
+  const totalQuestions = questions.length;
+  const pointsPerQuestion =
+    totalQuestions > 0 ? Number((100 / totalQuestions).toFixed(2)) : 0;
+
   const details = questions.map((q) => {
     const selectedOption = answers[q.id] ?? null;
     const isCorrect = selectedOption !== null && selectedOption === q.correctAnswer;
-    const points = isCorrect ? POINTS_PER_QUESTION : 0;
+    const points = isCorrect ? pointsPerQuestion : 0;
 
     return {
       questionId: q.id,
@@ -35,16 +37,17 @@ export function gradeAnswers(
     (d) => d.selectedOption !== null && !d.isCorrect
   ).length;
   const unansweredCount = details.length - answeredCount;
-  const maxScore = questions.length * POINTS_PER_QUESTION;
-  const totalScore = correctCount * POINTS_PER_QUESTION;
+  const maxScore = totalQuestions > 0 ? 100 : 0;
+  const totalScore =
+    totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
 
   return {
-    totalQuestions: questions.length,
+    totalQuestions,
     answeredCount,
     correctCount,
     wrongCount,
     unansweredCount,
-    pointsPerQuestion: POINTS_PER_QUESTION,
+    pointsPerQuestion,
     maxScore,
     totalScore,
     details,

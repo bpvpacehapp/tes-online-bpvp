@@ -234,12 +234,15 @@ export default {
         let nilaiAkhir = body.hasilTes?.nilaiAkhir ?? 0;
         let gradedDetails: SubmittedAnswer[] = submittedAnswers;
 
-        // Grading ulang secara aman menggunakan kunci jawaban di KV
+        // Grading ulang secara aman menggunakan kunci jawaban di KV (skala 0-100%)
         if (storedQuestions.length > 0) {
           const answerMap = new Map<number, string | null>();
           for (const item of submittedAnswers) {
             answerMap.set(item.no || item.idSoal, item.jawaban ?? null);
           }
+
+          totalSoal = storedQuestions.length;
+          const pointsPerQuestion = Number((100 / totalSoal).toFixed(2));
 
           gradedDetails = storedQuestions.map((q) => {
             const selected = answerMap.get(q.number) ?? answerMap.get(q.id) ?? null;
@@ -251,18 +254,17 @@ export default {
               idSoal: q.id,
               jawaban: selected,
               benar: isCorrect,
-              poin: isCorrect ? 2 : 0,
+              poin: isCorrect ? pointsPerQuestion : 0,
             };
           });
 
-          totalSoal = storedQuestions.length;
           dijawab = gradedDetails.filter((d) => d.jawaban !== null).length;
           benar = gradedDetails.filter((d) => d.benar).length;
           salah = gradedDetails.filter(
             (d) => d.jawaban !== null && !d.benar
           ).length;
           tidakDijawab = totalSoal - dijawab;
-          nilaiAkhir = benar * 2;
+          nilaiAkhir = Math.round((benar / totalSoal) * 100);
         }
 
         const submissionId = crypto.randomUUID();

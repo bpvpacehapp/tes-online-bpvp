@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   nilai_akhir INTEGER NOT NULL DEFAULT 0,
   jawaban_json TEXT NOT NULL, -- JSON array rincian jawaban per nomor soal
   synced_to_simpel INTEGER NOT NULL DEFAULT 0, -- 0 = belum, 1 = sudah
+  started_at TEXT,
   submitted_at TEXT NOT NULL,
   deleted_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
