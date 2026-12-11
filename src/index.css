@@ -274,7 +274,7 @@ body {
 .consent-checkbox {
   margin-top: 18px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   padding: 14px 16px;
   border: 1.5px solid var(--border);
@@ -282,7 +282,7 @@ body {
   cursor: pointer;
   background: #ffffff;
   font-size: 0.8rem;
-  line-height: 1.2;
+  line-height: 1.45;
   text-align: justify;
   transition: border-color 0.15s, background-color 0.15s;
 }
@@ -297,7 +297,7 @@ body {
 }
 
 .consent-checkbox input {
-  margin-top: 4px;
+  margin: 0;
   width: 18px;
   height: 18px;
   accent-color: var(--primary);
